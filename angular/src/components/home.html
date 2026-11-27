@@ -1,0 +1,65 @@
+<main>
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Pro.Beyond.</p>
+      <h1>iPhone 14 <strong>Pro</strong></h1>
+      <p>Created to change everything for the better. For everyone.</p>
+      <a class="button outline" routerLink="/products" [queryParams]="{ category: 'Смартфоны' }">Shop Now</a>
+    </div>
+    <img class="hero-phone" src="assets/iphone-hero.png" alt="iPhone 14 Pro">
+  </div>
+</section>
+<section class="promos" aria-label="Featured devices">
+  <article class="promo promo-console">
+    <img src="assets/playstation.png" alt="">
+    <div><h2>Playstation 5</h2><p>Incredibly powerful CPUs, GPUs, and an SSD with integrated I/O will redefine your PlayStation experience.</p></div>
+  </article>
+  <article class="promo promo-headphones">
+    <img src="assets/airpods-max.png" alt="">
+    <div><h2>Apple AirPods <strong>Max</strong></h2><p>Computational audio. Listen, it’s powerful.</p></div>
+  </article>
+  <article class="promo promo-vision">
+    <img src="assets/vision-pro.png" alt="">
+    <div><h2>Apple Vision <strong>Pro</strong></h2><p>An immersive way to experience entertainment.</p></div>
+  </article>
+  <article class="promo promo-mac">
+    <img src="assets/macbook-air.png" alt="">
+    <div><h2>Macbook <strong>Air</strong></h2><p>Remarkably thin and fast so you can work, play, or create anywhere.</p><a class="button outline" routerLink="/products" [queryParams]="{ q: 'MacBook Air' }">Shop Now</a></div>
+  </article>
+</section>
+<section class="category-section" aria-labelledby="category-heading">
+  <div class="wrap">
+    <div class="category-heading">
+      <h2 id="category-heading">Browse By Category</h2>
+      <div class="category-arrows">
+        <button type="button" class="icon-button" aria-label="Previous category" aria-controls="category-grid" (click)="moveCategories(-1, categoryGrid)"><ui-icon name="chevron_left" /></button>
+        <button type="button" class="icon-button" aria-label="Next category" aria-controls="category-grid" (click)="moveCategories(1, categoryGrid)"><ui-icon name="chevron_right" /></button>
+      </div>
+    </div>
+    <div #categoryGrid id="category-grid" class="category-grid">
+      @for (category of categories(); track category.value) {
+        <a routerLink="/products" [queryParams]="{ category: category.value }"><ui-icon [name]="category.icon" />{{ category.label }}</a>
+      }
+    </div>
+  </div>
+</section>
+<section class="wrap section">
+  <div class="tabs" aria-label="Product collections">
+    @for (item of tabs; track item) {
+      <button type="button" [class.active]="tab() === item" [attr.aria-pressed]="tab() === item" (click)="tab.set(item)">{{ item }}</button>
+    }
+  </div>
+  <catalog-status />
+  <div class="product-grid">@for (product of products(); track product.id) { <product-card [product]="product" /> }</div>
+</section>
+<section class="promo-tiles" aria-label="Shop collections">
+  @for (promo of promos; track promo.title) {
+    <article><img [src]="'assets/' + promo.image" alt="" loading="lazy"><div><h2>{{ promo.title }}</h2><a class="button outline" routerLink="/products" [queryParams]="promo.query">Shop Now</a></div></article>
+  }
+</section>
+@if (deals().length) {
+  <section class="wrap section deals"><h2>Discounts up to 50%</h2><div class="product-grid">@for (product of deals(); track product.id) { <product-card [product]="product" /> }</div></section>
+}
+<section class="sale"><h2>Big Summer <strong>Sale</strong></h2><a class="button outline" routerLink="/products">Shop Now</a></section>
+</main>

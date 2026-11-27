@@ -1,0 +1,60 @@
+<main>
+  <div class="wrap">
+    <div class="crumbs"><a routerLink="/">Home</a><ui-icon name="chevron_right" /><a routerLink="/products">Catalog</a><ui-icon name="chevron_right" />{{ product()?.name ?? 'Product' }}</div>
+    <catalog-status />
+    @if (product(); as item) {
+      <section class="product-detail">
+        <div class="gallery">
+          @if (photo(); as path) { <img class="large-photo" [src]="imageUrl(path)" [alt]="item.name"> }
+          @if (item.images.length > 1) {
+            <div class="thumbnails">@for (path of item.images; track $index) {
+              <button type="button" [attr.aria-label]="'View image ' + ($index + 1)" [attr.aria-pressed]="path === photo()" (click)="selection.set({id: item.id, path: path})"><img [src]="imageUrl(path)" alt=""></button>
+            }</div>
+          }
+        </div>
+        <div class="detail-copy">
+          <h1>{{ item.name }}</h1>
+          <p class="detail-price">{{ money(price(item)) }} @if (item.discount_price) { <del>{{ money(item.price) }}</del> }</p>
+          <p><strong>Color</strong> {{ item.color }}</p>
+          @if (variants().length > 1) {
+            <div class="variant-list">@for (variant of variants(); track variant.id) {
+              <a [routerLink]="['/products', variant.id]" [attr.aria-current]="variant.id === item.id ? 'true' : null">{{ variant.color }} {{ memory(variant) }}</a>
+            }</div>
+          }
+          <div class="spec-cards">@for (spec of item.characteristics.slice(0, 6); track $index) {
+            <div><small>{{ spec.characteristic }}</small><strong>{{ spec.value }} {{ spec.unit_type === 'значение' ? '' : spec.unit_type }}</strong></div>
+          }</div>
+          <div class="detail-actions">
+            <button class="button outline" type="button" [attr.aria-pressed]="store.favorites().includes(item.id)" (click)="store.favorite(item.id)">{{ store.favorites().includes(item.id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}</button>
+            <button class="button" type="button" [disabled]="!item.is_available" (click)="store.quantity(item.id, 1)">{{ item.is_available ? 'Add to Cart' : 'Out of stock' }}</button>
+          </div>
+          <dl class="assurances">
+            <div>
+              <dt><span class="assurance-icon"><ui-icon name="local_shipping" /></span>Free Delivery</dt>
+              <dd>{{ item.is_available ? '1–2 days' : '—' }}</dd>
+            </div>
+            <div>
+              <dt><span class="assurance-icon"><ui-icon name="storefront" /></span>{{ item.is_available ? 'In Stock' : 'Out of Stock' }}</dt>
+              <dd>{{ item.is_available ? 'Today' : '—' }}</dd>
+            </div>
+            <div>
+              <dt><span class="assurance-icon"><ui-icon name="verified" /></span>Guaranteed</dt>
+              <dd>{{ warrantyPeriod(item.guarantee) }}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    } @else if (store.status() === 'ready') {
+      <div class="empty"><h1>Product not found</h1><a class="button" routerLink="/products">Back to Catalog</a></div>
+    }
+  </div>
+  @if (product(); as item) {
+    <section class="details-band">
+      <div class="wrap details-panel"><h2>Details</h2><dl>@for (spec of item.characteristics; track $index) {
+        <div><dt>{{ spec.characteristic }}</dt><dd>{{ spec.value }} {{ spec.unit_type === 'значение' ? '' : spec.unit_type }}</dd></div>
+      }</dl></div>
+    </section>
+    <section class="wrap section"><h2>Reviews</h2><div class="rating"><strong>{{ item.rating }}</strong><span>of {{ item.count_review }} reviews</span><span class="stars" aria-hidden="true">★★★★★</span></div></section>
+    <section class="wrap section"><h2>Related Products</h2><div class="product-grid">@for (relatedItem of related(); track relatedItem.id) { <product-card [product]="relatedItem" /> }</div></section>
+  }
+</main>

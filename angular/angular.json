@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "projects": {
+    "store": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist",
+            "styles": ["../shared/styles.css"],
+            "assets": [{ "glob": "**/*", "input": "../shared/public", "output": "/" }]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "store:build" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "cyber-seminar",
+  "private": true,
+  "workspaces": ["angular"],
+  "scripts": {
+    "dev:angular": "npm run dev -w angular",
+    "build": "npm run build -w angular",
+    "backend": "node scripts/backend.mjs"
+  }
+}

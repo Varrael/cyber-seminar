@@ -1,3 +1,5 @@
+import { phoneSpecs } from './phone-specs';
+
 export interface Product {
   id: number;
   name: string;
@@ -41,9 +43,14 @@ export async function loadProducts(): Promise<Product[]> {
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error('Catalog request failed');
-  const data = await response.json();
+  const data: Product[] = await response.json();
   if (!Array.isArray(data)) throw new Error('Invalid catalog response');
-  return data;
+  return data.map(product => {
+    if (product.category !== 'Смартфоны') return product;
+    const existing = new Set(product.characteristics.map(spec => spec.characteristic));
+    const missing = phoneSpecs(product.name).filter(spec => !existing.has(spec.characteristic));
+    return missing.length ? { ...product, characteristics: [...product.characteristics, ...missing] } : product;
+  });
 }
 
 export function readStorage<T>(key: string, fallback: T): T {
@@ -66,7 +73,6 @@ export interface Filters {
   q: string;
   category: string;
   brand: string;
-  color: string;
   memory: string;
   battery: string;
   screenType: string;
@@ -78,14 +84,17 @@ export interface Filters {
 }
 
 export const defaults: Filters = {
-  q: '', category: '', brand: '', color: '', memory: '', battery: '', screenType: '', diagonal: '', protection: '',
+  q: '', category: '', brand: '', memory: '', battery: '', screenType: '', diagonal: '', protection: '',
   min: '', max: '', sort: '',
 };
 
 function specValue(product: Product, ...names: string[]) {
   const item = product.characteristics.find(spec => names.includes(spec.characteristic));
-  return item ? `${item.value} ${item.unit_type}`.trim() : '';
+  return item ? formatSpec(item) : '';
 }
+
+export const formatSpec = (spec: Product['characteristics'][number]) =>
+  `${spec.value} ${spec.unit_type === 'значение' ? '' : spec.unit_type}`.trim();
 
 export const memory = (product: Product) => specValue(product, 'Объем встроенной памяти');
 
@@ -96,7 +105,6 @@ export const filterGroups = [
   { key: 'diagonal', name: 'Screen diagonal', get: (product: Product) => specValue(product, 'Диагональ') },
   { key: 'protection', name: 'Protection class', get: (product: Product) => specValue(product, 'Класс защиты', 'Степень защиты', 'Protection class') },
   { key: 'memory', name: 'Built-in memory', get: memory },
-  { key: 'color', name: 'Color', get: (product: Product) => product.color },
 ] as const;
 
 export function filterValues(products: Product[], category: string) {
@@ -159,12 +167,25 @@ export function changeQuantity(cart: Record<number, number>, id: number, delta: 
 export const tabs = ['New Arrival', 'Bestseller', 'Featured Products'];
 export const pageSize = 9;
 export const promos = [
-  { title: 'Popular Products', image: 'popular.png', query: {} },
-  { title: 'iPad Pro', image: 'ipad-pro.png', query: { q: 'iPad Pro' } },
-  { title: 'Samsung Galaxy', image: 'samsung-galaxy.png', query: { category: 'Смартфоны' } },
-  { title: 'Macbook Pro', image: 'macbook-pro.png', query: { q: 'MacBook Pro' } },
+  { title: 'Popular Products', model: 'AirPods Max', query: {} },
+  { title: 'iPad Pro', model: 'iPad Pro 11 (2022)', query: { q: 'iPad Pro' } },
+  { title: 'iPhone 15 Pro', model: 'iPhone 15 Pro', query: { q: 'iPhone 15 Pro' } },
+  { title: 'MacBook Pro', model: 'MacBook Pro M3', query: { q: 'MacBook Pro' } },
 ];
 export const footerLinks = [
-  { title: 'Services', items: ['Bonus program', 'Gift cards', 'Credit and payment', 'Service contracts'] },
-  { title: 'Assistance to the buyer', items: ['Find an order', 'Terms of delivery', 'Exchange and return', 'Guarantee'] },
+  {
+    title: 'Services',
+    items: ['Bonus program', 'Gift cards', 'Credit and payment', 'Service contracts', 'Non-cash account', 'Payment'],
+  },
+  {
+    title: 'Assistance to the buyer',
+    items: [
+      'Find an order',
+      'Terms of delivery',
+      'Exchange and return of goods',
+      'Guarantee',
+      'Frequently asked questions',
+      'Terms of use of the site',
+    ],
+  },
 ];

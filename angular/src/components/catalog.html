@@ -48,7 +48,7 @@
                 <label>
                   <input type="checkbox" [checked]="filters()[group.key].split('|').includes(option.value)"
                     (change)="update(group.key, toggleFilter(filters()[group.key], option.value))">
-                  <span [attr.translate]="group.key === 'color' ? 'no' : null">{{ option.value }} <small aria-hidden="true">{{ option.count }}</small></span>
+                  <span>{{ option.value }} <small aria-hidden="true">{{ option.count }}</small></span>
                 </label>
               } @empty {
                 <p class="filter-empty" role="status">No matching options</p>

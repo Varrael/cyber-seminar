@@ -12,6 +12,7 @@ import { IconComponent } from './ui/icon';
 export class CartComponent {
   readonly store = inject(StoreService);
   readonly notice = signal(false);
+  readonly bonusNotice = signal(false);
   readonly imageUrl = imageUrl;
   readonly price = price;
   readonly money = money;

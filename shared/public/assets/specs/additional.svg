@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="charging" viewBox="0 0 24 24">
+    <rect x="5" y="5" width="14" height="16" rx="2"/>
+    <path d="M9 5V3h6v2m-2 3-3 5h4l-3 5"/>
+  </symbol>
+  <symbol id="material" viewBox="0 0 24 24">
+    <path d="m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4m-16 4 8 4 8-4"/>
+  </symbol>
+  <symbol id="display" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="14" rx="2"/>
+    <path d="m8 14 6-5m-3 0h3v3"/>
+  </symbol>
+  <symbol id="weight" viewBox="0 0 24 24">
+    <circle cx="12" cy="6" r="2.5"/>
+    <path d="M7 8.5h10L20 20H4L7 8.5Z"/>
+  </symbol>
+  <symbol id="watch" viewBox="0 0 24 24">
+    <rect x="6" y="6" width="12" height="12" rx="3"/>
+    <path d="m9 6 1-4h4l1 4M9 18l1 4h4l1-4m3-6h2m-8-3v3l2 1"/>
+  </symbol>
+  <symbol id="runtime" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8"/>
+    <path d="M12 8v4l3 2"/>
+  </symbol>
+  <symbol id="charging-case" viewBox="0 0 24 24">
+    <rect x="4" y="6" width="16" height="13" rx="4"/>
+    <path d="M4 11h16m-9 4h2"/>
+  </symbol>
+  <symbol id="headphones" viewBox="0 0 24 24">
+    <path d="M4 14v-2a8 8 0 0 1 16 0v2"/>
+    <rect x="4" y="12" width="4" height="7" rx="2"/>
+    <rect x="16" y="12" width="4" height="7" rx="2"/>
+  </symbol>
+  <symbol id="storage" viewBox="0 0 24 24">
+    <rect x="4" y="5" width="16" height="14" rx="2"/>
+    <path d="M4 14h16m-4 2.5h1"/>
+  </symbol>
+  <symbol id="memory" viewBox="0 0 24 24">
+    <rect x="3" y="7" width="18" height="9" rx="2"/>
+    <path d="M7 10v3m5-3v3m5-3v3M7 16v2m5-2v2m5-2v2"/>
+  </symbol>
+</svg>

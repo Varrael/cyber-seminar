@@ -5,7 +5,9 @@
     @if (product(); as item) {
       <section class="product-detail">
         <div class="gallery">
-          @if (photo(); as path) { <img class="large-photo" [src]="imageUrl(path)" [alt]="item.name"> }
+          <div class="gallery-main">
+            @if (photo(); as path) { <img class="large-photo" [src]="imageUrl(path)" [alt]="item.name"> }
+          </div>
           @if (item.images.length > 1) {
             <div class="thumbnails">@for (path of item.images; track $index) {
               <button type="button" [attr.aria-label]="'View image ' + ($index + 1)" [attr.aria-pressed]="path === photo()" (click)="selection.set({id: item.id, path: path})"><img [src]="imageUrl(path)" alt=""></button>
@@ -21,21 +23,25 @@
               <a [routerLink]="['/products', variant.id]" [attr.aria-current]="variant.id === item.id ? 'true' : null">{{ variant.color }} {{ memory(variant) }}</a>
             }</div>
           }
-          <div class="spec-cards">
-            @for (spec of highlightedSpecs(); track $index) {
-              <div class="spec-card">
-                @if (spec.artwork; as artwork) {
-                  <img [src]="'assets/specs/' + artwork + '.png'" alt="" width="24" height="24">
-                } @else {
-                  <ui-icon [name]="spec.icon" />
-                }
-                <div class="spec-card-copy">
-                  <small>{{ spec.characteristic }}</small>
-                  <strong>{{ spec.value }} {{ spec.unit_type === 'значение' ? '' : spec.unit_type }}</strong>
+          @if (highlightedSpecs().length) {
+            <div class="spec-cards">
+              @for (spec of highlightedSpecs(); track spec.characteristic) {
+                <div class="spec-card">
+                  @if (spec.artwork; as artwork) {
+                    <img [src]="'assets/specs/' + artwork + '.png'" alt="" width="24" height="24">
+                  } @else if (spec.icon; as icon) {
+                    <svg class="spec-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                      <use [attr.href]="'assets/specs/additional.svg#' + icon" />
+                    </svg>
+                  }
+                  <div class="spec-card-copy">
+                    <span>{{ spec.label }}</span>
+                    <strong translate="no">{{ formatSpec(spec) }}</strong>
+                  </div>
                 </div>
-              </div>
-            }
-          </div>
+              }
+            </div>
+          }
           <div class="detail-actions">
             <button class="button outline" type="button" [attr.aria-pressed]="store.favorites().includes(item.id)" (click)="store.favorite(item.id)">{{ store.favorites().includes(item.id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}</button>
             <button class="button" type="button" [disabled]="!item.is_available" (click)="store.quantity(item.id, 1)">{{ item.is_available ? 'Add to Cart' : 'Out of stock' }}</button>
@@ -61,12 +67,36 @@
     }
   </div>
   @if (product(); as item) {
-    <section class="details-band">
-      <div class="wrap details-panel"><h2>Details</h2><dl>@for (spec of item.characteristics; track $index) {
-        <div><dt>{{ spec.characteristic }}</dt><dd>{{ spec.value }} {{ spec.unit_type === 'значение' ? '' : spec.unit_type }}</dd></div>
-      }</dl></div>
+    @if (detailSpecs().length) {
+      <section class="details-band">
+        <div class="wrap details-panel">
+          <h2>Details</h2>
+          <dl>
+            @for (spec of detailSpecs(); track spec.characteristic) {
+              <div><dt>{{ spec.label }}</dt><dd translate="no">{{ formatSpec(spec) }}</dd></div>
+            }
+          </dl>
+        </div>
+      </section>
+    }
+    <section class="wrap section">
+      <h2>Reviews</h2>
+      @if (item.count_review) {
+        <div class="review-panel">
+          <div class="rating">
+            <strong>{{ item.rating }}</strong>
+            <span>of {{ item.count_review }} reviews</span>
+            <span class="stars" aria-hidden="true" [style.--star-fill]="item.rating * 20 + '%'">★★★★★</span>
+          </div>
+          <div class="rating-detail">
+            <p>Overall rating <strong>{{ item.rating }} / 5</strong></p>
+            <meter min="0" max="5" [value]="item.rating" aria-label="Overall rating out of 5">{{ item.rating }} / 5</meter>
+          </div>
+        </div>
+      } @else {
+        <p>No reviews yet.</p>
+      }
     </section>
-    <section class="wrap section"><h2>Reviews</h2><div class="rating"><strong>{{ item.rating }}</strong><span>of {{ item.count_review }} reviews</span><span class="stars" aria-hidden="true">★★★★★</span></div></section>
     <section class="wrap section"><h2>Related Products</h2><div class="product-grid">@for (relatedItem of related(); track relatedItem.id) { <product-card [product]="relatedItem" /> }</div></section>
   }
 </main>

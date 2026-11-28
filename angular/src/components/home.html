@@ -38,7 +38,7 @@
       </div>
     </div>
     <div #categoryGrid id="category-grid" class="category-grid">
-      @for (category of categories(); track category.value) {
+      @for (category of categories; track category.value) {
         <a routerLink="/products" [queryParams]="{ category: category.value }"><ui-icon [name]="category.icon" />{{ category.label }}</a>
       }
     </div>
@@ -54,8 +54,13 @@
   <div class="product-grid">@for (product of products(); track product.id) { <product-card [product]="product" /> }</div>
 </section>
 <section class="promo-tiles" aria-label="Shop collections">
-  @for (promo of promos; track promo.title) {
-    <article><img [src]="'assets/' + promo.image" alt="" loading="lazy"><div><h2>{{ promo.title }}</h2><a class="button outline" routerLink="/products" [queryParams]="promo.query">Shop Now</a></div></article>
+  @for (promo of promos(); track promo.title) {
+    <article>
+      <div class="promo-tile-photo">
+        @if (promo.image) { <img [src]="promo.image" alt="" loading="lazy"> }
+      </div>
+      <div><h2>{{ promo.title }}</h2><a class="button outline" routerLink="/products" [queryParams]="promo.query">Shop Now</a></div>
+    </article>
   }
 </section>
 @if (deals().length) {

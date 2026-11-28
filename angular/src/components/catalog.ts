@@ -6,11 +6,12 @@ import { StoreService } from '../store.service';
 import { CatalogStatusComponent } from './ui/catalog-status';
 import { ProductCardComponent } from './ui/product-card';
 import { IconComponent } from './ui/icon';
+import { SelectComponent } from './ui/select';
 
 type FilterGroupKey = (typeof filterGroups)[number]['key'];
 
 @Component({
-  imports: [RouterLink, CatalogStatusComponent, ProductCardComponent, IconComponent],
+  imports: [RouterLink, CatalogStatusComponent, ProductCardComponent, IconComponent, SelectComponent],
   templateUrl: './catalog.html',
 })
 export class CatalogComponent {
@@ -25,17 +26,29 @@ export class CatalogComponent {
     }
     return filters;
   });
-  readonly categories = categories;
+  readonly categoryOptions = [{ value: '', label: 'All categories' }, ...categories];
+  readonly sortOptions = [
+    { value: '', label: 'By rating' },
+    { value: 'price-asc', label: 'Lowest price' },
+    { value: 'price-desc', label: 'Highest price' },
+    { value: 'new', label: 'Newest first' },
+  ];
   readonly showFilters = signal(false);
   private readonly injector = inject(Injector);
   readonly options = computed(() => filterValues(this.store.products(), this.filters().category));
   readonly filterSearch = signal<Partial<Record<FilterGroupKey, string>>>({});
   readonly visibleOptions = computed(() => {
     const search = this.filterSearch();
-    return this.options().filter(group => group.values.length).map(group => {
-      const query = (search[group.key] ?? '').trim().toLowerCase();
-      return { ...group, values: group.values.filter(option => option.value.toLowerCase().includes(query)) };
-    });
+    return this.options()
+      .filter(group => group.values.length || group.key === 'screenType' || group.key === 'protection')
+      .map(group => {
+        const query = (search[group.key] ?? '').trim().toLowerCase();
+        return {
+          ...group,
+          hasOptions: group.values.length > 0,
+          values: group.values.filter(option => option.value.toLowerCase().includes(query)),
+        };
+      });
   });
   readonly toggleFilter = toggleFilter;
   readonly priceBounds = computed(() => {

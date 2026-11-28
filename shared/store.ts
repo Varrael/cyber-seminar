@@ -69,19 +69,22 @@ export interface Filters {
   color: string;
   memory: string;
   battery: string;
+  screenType: string;
   diagonal: string;
+  protection: string;
   min: string;
   max: string;
   sort: string;
 }
 
 export const defaults: Filters = {
-  q: '', category: '', brand: '', color: '', memory: '', battery: '', diagonal: '', min: '', max: '', sort: '',
+  q: '', category: '', brand: '', color: '', memory: '', battery: '', screenType: '', diagonal: '', protection: '',
+  min: '', max: '', sort: '',
 };
 
-function specValue(product: Product, name: string) {
-  const item = product.characteristics.find(spec => spec.characteristic === name);
-  return item ? `${item.value} ${item.unit_type}` : '';
+function specValue(product: Product, ...names: string[]) {
+  const item = product.characteristics.find(spec => names.includes(spec.characteristic));
+  return item ? `${item.value} ${item.unit_type}`.trim() : '';
 }
 
 export const memory = (product: Product) => specValue(product, 'Объем встроенной памяти');
@@ -89,7 +92,9 @@ export const memory = (product: Product) => specValue(product, 'Объем вс�
 export const filterGroups = [
   { key: 'brand', name: 'Brand', get: (product: Product) => product.brand },
   { key: 'battery', name: 'Battery capacity', get: (product: Product) => specValue(product, 'Аккумулятор') },
+  { key: 'screenType', name: 'Screen type', get: (product: Product) => specValue(product, 'Тип экрана', 'Тип дисплея', 'Screen type') },
   { key: 'diagonal', name: 'Screen diagonal', get: (product: Product) => specValue(product, 'Диагональ') },
+  { key: 'protection', name: 'Protection class', get: (product: Product) => specValue(product, 'Класс защиты', 'Степень защиты', 'Protection class') },
   { key: 'memory', name: 'Built-in memory', get: memory },
   { key: 'color', name: 'Color', get: (product: Product) => product.color },
 ] as const;

@@ -2,35 +2,11 @@
   <div class="catalog-layout">
     <aside id="catalog-filters" class="filters" aria-label="Filters">
       <button #filterBack type="button" class="filter-back" (click)="toggleFilters(false, filterButton)"><ui-icon name="chevron_left" />Filters</button>
-      <label><span class="filter-title">Category</span>
-        <select #category [value]="filters().category" (change)="update('category', category.value)">
-          <option value="">All categories</option>
-          @for (item of categories; track item.value) { <option [value]="item.value" [selected]="filters().category === item.value">{{ item.label }}</option> }
-        </select>
-      </label>
-      @for (group of visibleOptions(); track group.key) {
-        <details [open]="group.key === 'brand'">
-          <summary class="filter-title">{{ group.name }}</summary>
-          <div class="filter-group">
-            <label class="filter-search">
-              <ui-icon name="search" />
-              <input #optionSearch type="search" placeholder="Search" [attr.aria-label]="'Search ' + group.name"
-                [value]="filterSearch()[group.key] ?? ''" (input)="searchFilterGroup(group.key, optionSearch.value)">
-            </label>
-            <div class="filter-options">
-              @for (option of group.values; track option.value) {
-                <label>
-                  <input type="checkbox" [checked]="filters()[group.key].split('|').includes(option.value)"
-                    (change)="update(group.key, toggleFilter(filters()[group.key], option.value))">
-                  <span [attr.translate]="group.key === 'color' ? 'no' : null">{{ option.value }} <small aria-hidden="true">{{ option.count }}</small></span>
-                </label>
-              } @empty {
-                <p class="filter-empty" role="status">No matching options</p>
-              }
-            </div>
-          </div>
-        </details>
-      }
+      <div class="category-filter">
+        <span class="filter-title">Category</span>
+        <ui-select label="Category" listId="category-options" [options]="categoryOptions"
+          [value]="filters().category" (valueChange)="update('category', $event)" />
+      </div>
       <details class="price-filter" open>
         <summary class="filter-title">Price (₽)</summary>
         <div class="price-range">
@@ -57,6 +33,33 @@
             (input)="changePrice('max', high)" (change)="changePrice('max', high, true)">
         </div>
       </details>
+      @for (group of visibleOptions(); track group.key) {
+        <details [open]="group.key === 'brand'">
+          <summary class="filter-title">{{ group.name }}</summary>
+          <div class="filter-group">
+            @if (group.hasOptions) {
+            <label class="filter-search">
+              <ui-icon name="search" />
+              <input #optionSearch type="search" placeholder="Search" [attr.aria-label]="'Search ' + group.name"
+                [value]="filterSearch()[group.key] ?? ''" (input)="searchFilterGroup(group.key, optionSearch.value)">
+            </label>
+            <div class="filter-options">
+              @for (option of group.values; track option.value) {
+                <label>
+                  <input type="checkbox" [checked]="filters()[group.key].split('|').includes(option.value)"
+                    (change)="update(group.key, toggleFilter(filters()[group.key], option.value))">
+                  <span [attr.translate]="group.key === 'color' ? 'no' : null">{{ option.value }} <small aria-hidden="true">{{ option.count }}</small></span>
+                </label>
+              } @empty {
+                <p class="filter-empty" role="status">No matching options</p>
+              }
+            </div>
+            } @else {
+              <p class="filter-empty">No data for this filter in the catalog.</p>
+            }
+          </div>
+        </details>
+      }
       <a class="reset" routerLink="/products" [queryParams]="{ q: filters().q || null }">Reset filters</a>
       <button type="button" class="button filter-apply" (click)="toggleFilters(false, filterButton)">Show products</button>
     </aside>
@@ -64,9 +67,8 @@
       <div class="catalog-toolbar">
         <button #filterButton type="button" class="filter-toggle" aria-controls="catalog-filters" [attr.aria-expanded]="showFilters()" (click)="toggleFilters(true, filterBack)">Filters <span class="filter-icon" aria-hidden="true"></span></button>
         <p><span class="desktop-result-label">Selected Products</span><span class="mobile-result-label">Products Result</span>: <strong>{{ result().length }}</strong></p>
-        <select #sort aria-label="Sort products" [value]="filters().sort" (change)="update('sort', sort.value)">
-          <option value="">By rating</option><option value="price-asc">Lowest price</option><option value="price-desc">Highest price</option><option value="new">Newest first</option>
-        </select>
+        <ui-select label="Sort products" listId="sort-options" [options]="sortOptions"
+          [value]="filters().sort" (valueChange)="update('sort', $event)" />
       </div>
       @if (filters().q) { <h1 class="search-title">Results for “{{ filters().q }}”</h1> }
       <catalog-status />

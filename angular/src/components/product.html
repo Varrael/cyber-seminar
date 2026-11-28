@@ -21,9 +21,21 @@
               <a [routerLink]="['/products', variant.id]" [attr.aria-current]="variant.id === item.id ? 'true' : null">{{ variant.color }} {{ memory(variant) }}</a>
             }</div>
           }
-          <div class="spec-cards">@for (spec of item.characteristics.slice(0, 6); track $index) {
-            <div><small>{{ spec.characteristic }}</small><strong>{{ spec.value }} {{ spec.unit_type === 'значение' ? '' : spec.unit_type }}</strong></div>
-          }</div>
+          <div class="spec-cards">
+            @for (spec of highlightedSpecs(); track $index) {
+              <div class="spec-card">
+                @if (spec.artwork; as artwork) {
+                  <img [src]="'assets/specs/' + artwork + '.png'" alt="" width="24" height="24">
+                } @else {
+                  <ui-icon [name]="spec.icon" />
+                }
+                <div class="spec-card-copy">
+                  <small>{{ spec.characteristic }}</small>
+                  <strong>{{ spec.value }} {{ spec.unit_type === 'значение' ? '' : spec.unit_type }}</strong>
+                </div>
+              </div>
+            }
+          </div>
           <div class="detail-actions">
             <button class="button outline" type="button" [attr.aria-pressed]="store.favorites().includes(item.id)" (click)="store.favorite(item.id)">{{ store.favorites().includes(item.id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}</button>
             <button class="button" type="button" [disabled]="!item.is_available" (click)="store.quantity(item.id, 1)">{{ item.is_available ? 'Add to Cart' : 'Out of stock' }}</button>

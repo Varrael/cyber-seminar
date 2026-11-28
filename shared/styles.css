@@ -1,20 +1,4 @@
 @font-face {
-  font-family: Abel;
-  src: url('/assets/abel-regular.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Price Currency';
-  src: url('/assets/roboto-condensed-latin-ext-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+20BD;
-}
-
-@font-face {
   font-family: 'Store Icons';
   src: url('/assets/symbols.woff2') format('woff2');
   font-weight: 300;
@@ -198,7 +182,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .product-photo img { width: 160px; height: 160px; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .product-card h3 { font-size: 16px; line-height: 1.5; font-weight: 500; flex: 1; overflow-wrap: anywhere; }
 .product-card > strong, .detail-price, .favorite-line strong, .cart-line > strong, .summary dd {
-  font-family: Abel, 'Price Currency', Arial, sans-serif;
+  font-family: var(--ui-font);
   font-style: normal;
   font-weight: 400;
   letter-spacing: .03em;
@@ -322,7 +306,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   border-radius: 4px;
   background: #fff;
   color: #000;
-  font: normal 400 14px Abel, Arial, sans-serif;
+  font: normal 400 14px var(--ui-font);
 }
 .price-range input::-webkit-inner-spin-button,
 .price-range input::-webkit-outer-spin-button { appearance: none; margin: 0; }
